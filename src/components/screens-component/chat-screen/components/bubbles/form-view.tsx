@@ -127,6 +127,9 @@ function messageFor(error: RJSFValidationError): string | undefined {
 			return "This field is required.";
 		case "pattern":
 			return "Enter a valid value.";
+		// Only a date field carries a format today.
+		case "format":
+			return "Enter a real date.";
 		case "minLength":
 			return `Enter at least ${error.params?.limit} characters.`;
 		case "maxLength":

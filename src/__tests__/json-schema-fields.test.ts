@@ -4,8 +4,9 @@ import type { FormField } from "@/lib/api-service";
 
 /**
  * The DSS sends a form as a field list (#205). RJSF draws JSON Schema, so the
- * list is turned into one: dotted names nest, options become `oneOf`, and the
- * kind picks the widget.
+ * list is turned into one: dotted names nest, options become `oneOf`, the kind
+ * picks the widget, and a date is a `date` format, which RJSF draws as a date
+ * input.
  */
 const fields: FormField[] = [
 	{ name: "applicantPhone", label: "Phone used at enrolment", kind: "text", required: true, pattern: "^[6-9][0-9]{9}$" },
@@ -20,20 +21,27 @@ const fields: FormField[] = [
 		]
 	},
 	{ name: "otp", label: "OTP", kind: "secret", minLength: 6, maxLength: 6 },
-	{ name: "grievance.description", label: "What went wrong", kind: "textarea", required: true, minLength: 10 }
+	{ name: "grievance.description", label: "What went wrong", kind: "textarea", required: true, minLength: 10 },
+	{ name: "filedOn", label: "Case filed on", kind: "date", required: true, pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }
 ];
 
 describe("fieldsToSchema", () => {
 	it("turns every field into a string property, in order, with its label and rules", () => {
 		const { schema } = fieldsToSchema(fields);
 
-		expect(Object.keys(schema.properties ?? {})).toEqual(["applicantPhone", "season", "otp", "grievance"]);
+		expect(Object.keys(schema.properties ?? {})).toEqual(["applicantPhone", "season", "otp", "grievance", "filedOn"]);
 		expect(schema.properties?.applicantPhone).toEqual({
 			type: "string",
 			title: "Phone used at enrolment",
 			pattern: "^[6-9][0-9]{9}$"
 		});
 		expect(schema.properties?.otp).toEqual({ type: "string", title: "OTP", minLength: 6, maxLength: 6 });
+		expect(schema.properties?.filedOn).toEqual({
+			type: "string",
+			title: "Case filed on",
+			format: "date",
+			pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+		});
 	});
 
 	it("turns options into oneOf choices, labelled", () => {
@@ -52,7 +60,7 @@ describe("fieldsToSchema", () => {
 	it("nests a dotted name, required at every level when the field is", () => {
 		const { schema } = fieldsToSchema(fields);
 
-		expect(schema.required).toEqual(["applicantPhone", "season", "grievance"]);
+		expect(schema.required).toEqual(["applicantPhone", "season", "grievance", "filedOn"]);
 		expect(schema.properties?.grievance).toEqual({
 			type: "object",
 			required: ["description"],

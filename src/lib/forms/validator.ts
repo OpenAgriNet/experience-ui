@@ -24,7 +24,8 @@ import {
  * and `params` carries what `farmerMessages` reads (`limit`, `missingProperty`).
  */
 
-// What Ajv 8 checks by default; the schema `fieldsToSchema` builds names none.
+// Draft 7, as Ajv 8 checks by default, except that `format` is asserted too:
+// that is how a date field refuses a day that does not exist.
 const DRAFT = "7";
 const COLLECT_EVERY_ERROR = false;
 

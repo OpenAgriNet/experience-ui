@@ -21,7 +21,7 @@ export interface HistoryItem {
 // Shapes follow the Experience API contract: §4.2 sends a filled form back,
 // §5.2 has the `form` and `form_error` items. Behind the `forms` flag.
 
-export type FormFieldKind = 'text' | 'textarea' | 'select' | 'secret';
+export type FormFieldKind = 'text' | 'textarea' | 'select' | 'secret' | 'date';
 
 export interface FormFieldOption {
   value: string;

@@ -41,7 +41,8 @@ const form: FormBlock = {
 			]
 		},
 		{ name: "otp", label: "OTP", kind: "secret" },
-		{ name: "grievance.description", label: "What went wrong", kind: "textarea", required: true, minLength: 10 }
+		{ name: "grievance.description", label: "What went wrong", kind: "textarea", required: true, minLength: 10 },
+		{ name: "case.filedOn", label: "Case filed on", kind: "date", required: true, pattern: "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }
 	]
 };
 
@@ -82,6 +83,7 @@ const fillValid = async () => {
 	await selectOption("root_season", "Kharif (monsoon)");
 	await type(field("root_otp")!, "123456");
 	await type(field("root_grievance_description")!, "My claim was not paid.");
+	await type(field("root_case_filedOn")!, "2026-11-20");
 };
 
 describe("form view", () => {
@@ -109,6 +111,7 @@ describe("form view", () => {
 		expect(container.textContent).toContain("Kharif (monsoon)");
 		expect(field("root_otp")?.type).toBe("password");
 		expect(field("root_grievance_description")?.tagName).toBe("TEXTAREA");
+		expect(field("root_case_filedOn")?.type).toBe("date");
 	});
 
 	it("starts every field empty, with no choice made for the farmer", async () => {
@@ -144,7 +147,8 @@ describe("form view", () => {
 				applicantPhone: "9876543210",
 				season: "Kharif",
 				otp: "123456",
-				"grievance.description": "My claim was not paid."
+				"grievance.description": "My claim was not paid.",
+				"case.filedOn": "2026-11-20"
 			},
 			"en",
 			expect.any(Function)
@@ -182,7 +186,12 @@ describe("form view", () => {
 
 	describe("after the DSS flagged a field", () => {
 		const errors = { applicantPhone: "This phone is not the one used at enrolment." };
-		const filled = { applicantPhone: "9876540000", season: "Kharif", "grievance.description": "My claim was not paid." };
+		const filled = {
+			applicantPhone: "9876540000",
+			season: "Kharif",
+			"grievance.description": "My claim was not paid.",
+			"case.filedOn": "2026-11-20"
+		};
 
 		const renderFlagged = (values: Record<string, string>) => {
 			saveForm({ form, status: "open", errors, asked: ["applicantPhone"], values });
@@ -216,6 +225,15 @@ describe("form view", () => {
 
 			expect(container.textContent).toContain("Season");
 			expect(container.textContent).toContain("This field is required.");
+			expect(document.querySelector('[role="dialog"]')).toBeNull();
+		});
+
+		it("names a date that is not a real day in plain words", async () => {
+			await renderFlagged({ ...filled, "case.filedOn": "2026-02-30" });
+			await type(field("root_applicantPhone")!, "9876543210");
+			await click("Submit");
+
+			expect(container.textContent).toContain("Enter a real date.");
 			expect(document.querySelector('[role="dialog"]')).toBeNull();
 		});
 

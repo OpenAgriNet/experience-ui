@@ -40,6 +40,9 @@ export function fieldsToSchema(fields: FormField[]): { schema: Schema; uiSchema:
 
 const WIDGETS: Partial<Record<FormField["kind"], string>> = { secret: "password", textarea: "textarea" };
 
+/** RJSF draws a `date` format as a date input whose value is `YYYY-MM-DD`. */
+const FORMATS: Partial<Record<FormField["kind"], string>> = { date: "date" };
+
 function markRequired(node: Schema, key: string): void {
 	node.required ??= [];
 	if (!node.required.includes(key)) node.required.push(key);
@@ -47,6 +50,8 @@ function markRequired(node: Schema, key: string): void {
 
 function toProperty(field: FormField): Schema {
 	const property: Schema = { type: "string", title: field.label };
+	const format = FORMATS[field.kind];
+	if (format) property.format = format;
 	if (field.pattern !== undefined) property.pattern = field.pattern;
 	if (field.minLength !== undefined) property.minLength = field.minLength;
 	if (field.maxLength !== undefined) property.maxLength = field.maxLength;
